@@ -16,7 +16,7 @@
 
 - Только stage/lab.
 - Не трогать prod, старые стенды, DNS/TLS, чужие project/tenant.
-- Не добавлять UI/DS/mobile; `platform=backend`, `feature_profile=backend`.
+- Не добавлять UI/DS/mobile; `platform=web` (canon enum), `feature_profile=backend`.
 - Не делать push в primary/main.
 
 ## Критерий «проект создан правильно»
