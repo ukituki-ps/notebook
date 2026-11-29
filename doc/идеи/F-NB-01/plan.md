@@ -67,7 +67,7 @@ All API errors: `application/json`, body `{"error":"<code>"}`.
 - `path1.project.json`, `path1.ui.json` — project contract.
 - `audit/fault-catalog/api.yaml`, `audit/invariants.yaml` — detector contour.
 - `audit/canaries/seeds/*` — baseline canaries.
-- `Dockerfile`, `deploy/stand.sh`.
+- `Dockerfile`, `.dockerignore`.
 - feature docs.
 
 ## 5. Implementation order

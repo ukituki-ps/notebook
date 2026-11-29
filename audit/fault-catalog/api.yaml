@@ -5,7 +5,7 @@
 # land in s20 (adding them before the tests exist makes fault-catalog-exec fail
 # with not-executed, which is noise, not evidence).
 - id: API-TEXT-REQUIRED
-  domain: api
+  domain: contract
   title: "Пустой/пробельный text принимается и создаёт пустую заметку"
   detect: "go test -count=1 ./... -run TestCreateRequiresText"
   severity: high
@@ -13,7 +13,7 @@
   source: "notebook main.go: POST validation; baseline test"
 
 - id: API-HEALTH
-  domain: api
+  domain: contract
   title: "Сломан /healthz → стенд считается живым при мёртвом сервисе"
   detect: "go test -count=1 ./... -run TestNotesLifecycle"
   severity: high
