@@ -1,2 +1,4 @@
 /notebook
 *.log
+/data/
+/deploy/stands/.runtime/

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"strings"
 	"sync"
 )
 
@@ -50,12 +51,12 @@ func handler(s *Store) http.Handler {
 			_ = json.NewEncoder(w).Encode(s.List())
 		case http.MethodPost:
 			var req struct{ Text string `json:"text"` }
-			if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Text == "" {
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.Text) == "" {
 				http.Error(w, `{"error":"text required"}`, http.StatusBadRequest)
 				return
 			}
 			w.WriteHeader(http.StatusCreated)
-			_ = json.NewEncoder(w).Encode(s.Add(req.Text))
+			_ = json.NewEncoder(w).Encode(s.Add(strings.TrimSpace(req.Text)))
 		default:
 			http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
 		}

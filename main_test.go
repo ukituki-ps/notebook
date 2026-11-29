@@ -8,6 +8,27 @@ import (
 	"testing"
 )
 
+func TestCreateRequiresText(t *testing.T) {
+	s := NewStore()
+	h := handler(s)
+	for _, body := range []string{`{}`, `{"text":""}`, `{"text":"   "}`} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/notes", bytes.NewBufferString(body)))
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("body %s: status=%d body=%s", body, rec.Code, rec.Body.String())
+		}
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/notes", nil))
+	var notes []Note
+	if err := json.Unmarshal(rec.Body.Bytes(), &notes); err != nil {
+		t.Fatal(err)
+	}
+	if len(notes) != 0 {
+		t.Fatalf("notes created on invalid input: %+v", notes)
+	}
+}
+
 func TestNotesLifecycle(t *testing.T) {
 	s := NewStore()
 	h := handler(s)

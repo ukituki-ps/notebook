@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "platform": "backend",
+  "screens": [],
+  "notes": "Backend-only; UI surface gates must PASS-NA."
+}

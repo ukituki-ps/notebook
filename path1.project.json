@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "project_id": "notebook",
+  "feature_dir": "doc/features/notebook",
+  "platform": "backend",
+  "feature_profile": "backend",
+  "design_bundle": "backend",
+  "design_system_lock": false,
+  "detectors": {
+    "catalog_dir": "audit/fault-catalog",
+    "go_roots": ["."]
+  },
+  "audit": {
+    "mode": "kit",
+    "database": false,
+    "invariants": "audit/invariants.yaml"
+  },
+  "canaries": {
+    "require_dsn": false,
+    "clean_units": ["notebook"],
+    "items": [
+      {
+        "id": "api-text-required",
+        "seed": "python3 audit/canaries/seeds/api-text-required/apply.py {worktree}",
+        "detect": "go test -count=1 ./... -run TestCreateRequiresText"
+      },
+      {
+        "id": "api-health",
+        "seed": "python3 audit/canaries/seeds/api-health/apply.py {worktree}",
+        "detect": "go test -count=1 ./... -run TestNotesLifecycle"
+      }
+    ]
+  },
+  "deploy": {
+    "project_id": "notebook",
+    "runtime_dir": "deploy/stands/.runtime",
+    "stand_command": "bash deploy/stand.sh {stand} {ref} {execution_id}"
+  }
+}

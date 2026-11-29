@@ -1,0 +1,13 @@
+{
+  "schema": "archkit.design-intent/v1",
+  "feature_id": "notebook",
+  "platform": "backend",
+  "feature_profile": "backend",
+  "design_bundle": "backend",
+  "design_system_lock": false,
+  "ui_screens": [],
+  "notes": "Backend-only feature: no UI, no design system, no mobile probe. s02c/s03/s21 UI/design gates must be PASS-NA for backend-only.",
+  "decision": "skip-ui",
+  "approved_by": "owner",
+  "approved_at": "2026-11-29"
+}
