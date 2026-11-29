@@ -9,7 +9,8 @@
 - Валидация входа и предсказуемые HTTP-статусы.
 - Никакой БД, авторизации, UI и мобильной пробы.
 - Проект должен иметь полный detector-контур: canaries, fault-catalog,
-  invariants, DSN-заглушку для гейта, digest-pinned image.
+  invariants, реальный исполнимый detector для DSN-гейта (без fake-заглушек),
+  digest-pinned image.
 
 ## Границы
 
@@ -21,5 +22,5 @@
 ## Критерий «проект создан правильно»
 
 `bootstrap --verify` + `canary-run` + `fault-catalog-exec` +
-`catalog-invariants` зелёные **до** запуска path-10, а path-10 проходит
-s01–s24 без ручных обходов.
+`catalog-invariants` зелёные **до** запуска path-1, а path-1 проходит
+s02–s24 (s01 пропущен, brief готов заранее) без ручных обходов.

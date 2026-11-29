@@ -77,7 +77,8 @@ All API errors: `application/json`, body `{"error":"<code>"}`.
 3. Add error helpers; ensure JSON content-type.
 4. Add tests AC-2…AC-8.
 5. `go test ./...`, `go test -race ./...`, `go vet ./...`.
-6. Update fault catalog/invariants if new high risk; canaries unchanged.
+6. Update fault catalog/invariants if new high risk; re-check canary seeds after
+   implementation (health/text anchors may move), and run seed→FAIL / clean→PASS.
 7. Commit; push `stage/notebook-zero`.
 
 ## 6. API details
@@ -114,6 +115,50 @@ All API errors: `application/json`, body `{"error":"<code>"}`.
 | AC-6 | TestContentType, TestMethodNotAllowed |
 | AC-7 | `go test -race ./...` |
 | AC-8 | TestNotesLifecycle health |
+
+## 7.1. Health identity (s20b/s20c blocker)
+
+`/healthz` must return JSON:
+```json
+{"status":"ok","service":"notebook","build_ref":"<40hex>","commit":"<40hex>","image_digest":"sha256:<64hex>"}
+```
+- `buildRef`/`imageDigest` are package vars set via Docker `-ldflags`.
+- `TestHealthzIdentity` covers full ids; `TestNotesLifecycle` covers status.
+- Dockerfile accepts `BUILD_REF`/`IMAGE_DIGEST`; `.dockerignore` excludes git/data.
+- `api-health` canary injects an early `/healthz` 500 before the mux; detector
+  `TestNotesLifecycle` must fail.
+
+## 7.2. Canon deliverables (not to be forgotten)
+
+- s06: `invariants[]` + `audit/invariants.yaml` (cmd: refs).
+- s07: `intent-trace.json`, `intent-brief.md`.
+- s10: `{feature_id}/change-definition` via `orc_registry_put`.
+- s13: archd `{feature_id}/plan.md`.
+- s14: `spec/core.md`, `openapi/modules/*.yaml`, `spec/contract-matrix.md`.
+- s17: `coverage-audit.json`, `fault-verdicts.json`.
+- s22b: `red-team-review.json` + `fault-verdicts.json`; s22c: `code-review.json`.
+- s24: `regression.json` (`applicable:false`, backend-only).
+- Backend s20c: NA evidence/report; `gate-e2e-preview` PASS-NA, no fake
+  preview-verdict.
+
+## 7.3. Canaries after implementation
+
+After s20 changes `main.go`, re-run both canary seeds. If an anchor moves, update
+the seed to target a stable helper/route, not a brittle exact line. A canary that
+produces a compile error instead of a logical detector failure is invalid.
+
+## 7.4. Reviewer/commit contract
+
+- s22b commits `red-team-review.json` + `fault-verdicts.json`; s22c commits
+  `code-review.json`.
+- `result.commit` and `evaluated_sha` are full 40hex; artifact path is explicit.
+- Reviewer registration uses admin break-glass or a scoped
+  `reviewer_registrar` capability; do not remove the 403 authz.
+
+## 7.5. Lease
+
+s19 lease TTL is 120m; renew before s20b/s24 if needed. `gate-stand-leased` must
+see an active lease at s20 and s24.
 
 ## 8. Canaries / invariants
 

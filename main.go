@@ -13,6 +13,13 @@ type Note struct {
 	Text string `json:"text"`
 }
 
+// Set at build time with -ldflags. /healthz must expose the identity required
+// by s20b/s20c and check-preview-* gates.
+var (
+	buildRef    = "dev"
+	imageDigest = "sha256:dev"
+)
+
 type Store struct {
 	mu    sync.Mutex
 	next  int
@@ -41,8 +48,14 @@ func (s *Store) Add(text string) Note {
 func handler(s *Store) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok\n"))
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"status":       "ok",
+			"service":      "notebook",
+			"build_ref":    buildRef,
+			"commit":       buildRef,
+			"image_digest": imageDigest,
+		})
 	})
 	mux.HandleFunc("/api/notes", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

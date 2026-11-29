@@ -29,6 +29,32 @@ func TestCreateRequiresText(t *testing.T) {
 	}
 }
 
+func TestHealthzIdentity(t *testing.T) {
+	oldRef, oldDigest := buildRef, imageDigest
+	buildRef = "0123456789abcdef0123456789abcdef01234567"
+	imageDigest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	defer func() { buildRef, imageDigest = oldRef, oldDigest }()
+
+	rec := httptest.NewRecorder()
+	handler(NewStore()).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("health: %d", rec.Code)
+	}
+	var got map[string]string
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["status"] != "ok" || got["service"] != "notebook" {
+		t.Fatalf("health body: %+v", got)
+	}
+	if got["build_ref"] != buildRef || got["commit"] != buildRef {
+		t.Fatalf("build identity: %+v", got)
+	}
+	if got["image_digest"] != imageDigest {
+		t.Fatalf("digest identity: %+v", got)
+	}
+}
+
 func TestNotesLifecycle(t *testing.T) {
 	s := NewStore()
 	h := handler(s)

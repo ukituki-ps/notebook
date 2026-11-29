@@ -1,9 +1,9 @@
 invariants:
   - id: INV-API-HEALTH
     status: active
-    test_ref: "go test -count=1 ./... -run TestNotesLifecycle"
+    test_ref: "cmd:go test -count=1 ./... -run TestNotesLifecycle"
     covers: [API-HEALTH]
   - id: INV-API-TEXT-REQUIRED
     status: active
-    test_ref: "go test -count=1 ./... -run TestCreateRequiresText"
+    test_ref: "cmd:go test -count=1 ./... -run TestCreateRequiresText"
     covers: [API-TEXT-REQUIRED]

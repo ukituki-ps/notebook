@@ -1,6 +1,7 @@
 {
   "version": 1,
-  "platform": "backend",
+  "platform": "web",
   "screens": [],
-  "notes": "Backend-only; UI surface gates must PASS-NA."
+  "feature_profile": "backend",
+  "notes": "Backend-only. No UI screens; UI surface gates must PASS-NA. Platform is web only to satisfy the canon enum; feature_profile=backend selects backend skip behavior."
 }

@@ -84,6 +84,26 @@ Responses:
 Единый JSON: `{"error":"<code>"}`; HTTP-статус соответствует смыслу.
 Никаких `text/plain` для API-ошибок.
 
+## Invariants (s06 contract)
+
+These must be mirrored into the s06 result `invariants[]` and `audit/invariants.yaml`:
+
+- `INV-API-HEALTH` — `/healthz` returns 200 + JSON identity (`status=ok`,
+  `build_ref`/`commit` full 40hex in image, `image_digest`). Enforcement:
+  `cmd:go test -count=1 ./... -run TestNotesLifecycle` (+ `TestHealthzIdentity`).
+- `INV-API-TEXT-REQUIRED` — blank/whitespace text is rejected with 400 and does
+  not create a note. Enforcement:
+  `cmd:go test -count=1 ./... -run TestCreateRequiresText`.
+
+## Project/feature identity
+
+- `feature_id`: `F-NB-01`
+- `feature_dir`: `doc/идеи/F-NB-01`
+- `feature_brief_path`: `doc/идеи/F-NB-01/feature-brief.md`
+- `platform`: `web` (canon enum), `feature_profile=backend` (skips UI/design/mobile)
+- `design_bundle`: `none` (no design steps)
+- entry point: `after_s01`
+
 ## Acceptance criteria
 
 - [ ] AC-1: create + list lifecycle работает.
@@ -92,8 +112,9 @@ Responses:
 - [ ] AC-4: delete неизвестной/повторной → 404, store не меняется.
 - [ ] AC-5: search по подстроке case-insensitive; пустой q → все.
 - [ ] AC-6: все API-ответы `application/json`, кроме 204.
-- [ ] AC-7: `go test -race ./...` зелёный.
-- [ ] AC-8: `/healthz` 200.
+- [ ] AC-7: `go test -race ./...` зелёный, включая конкурентный тест delete/list.
+- [ ] AC-8: `/healthz` 200 + JSON identity (`status`, `build_ref`/`commit` full
+  40hex in image, `image_digest`); `TestHealthzIdentity`.
 
 ## Test plan
 
@@ -104,10 +125,15 @@ Responses:
   - `TestDeleteUnknown`;
   - `TestSearchCaseInsensitive`;
   - `TestContentType`;
-  - `TestMethodNotAllowed`.
+  - `TestMethodNotAllowed`;
+  - `TestDeleteConcurrent` + `-race`;
+  - `TestSearchSpecialChars` (quotes, slash, Cyrillic case);
+  - `TestDeleteInvalidID` / empty id / extra slash;
+  - `TestListEmptyIsArray` (`[]`, not `null`);
 - `go test -race ./...`.
 - Canary: seed удаляет проверку текста / ломает health; детектор `go test` падает.
 - Red-team: negative-path (id, q, method, JSON), concurrency, error envelope.
+- s24: `regression.json` with `applicable:false` (backend-only, no design waves).
 
 ## Risks
 

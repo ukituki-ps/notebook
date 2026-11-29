@@ -1,17 +1,22 @@
 {
   "version": 1,
   "project_id": "notebook",
-  "feature_dir": "doc/features/notebook",
-  "platform": "backend",
+  "feature_id": "F-NB-01",
+  "feature_dir": "doc/идеи/F-NB-01",
+  "platform": "web",
   "feature_profile": "backend",
-  "design_bundle": "backend",
+  "design_bundle": "none",
   "design_system_lock": false,
   "detectors": {
     "catalog_dir": "audit/fault-catalog",
     "go_roots": ["."]
   },
+  "no_self_mock": {
+    "go_roots": ["."],
+    "js_roots": []
+  },
   "audit": {
-    "mode": "kit",
+    "mode": "app",
     "database": false,
     "invariants": "audit/invariants.yaml"
   },
@@ -31,9 +36,11 @@
       }
     ]
   },
+  "integration": {
+    "command": "curl -fsS \"$E2E_BASE_URL/healthz\" | grep -q '\"status\":\"ok\"'"
+  },
   "deploy": {
     "project_id": "notebook",
-    "runtime_dir": "deploy/stands/.runtime",
-    "stand_command": "bash deploy/stand.sh {stand} {ref} {execution_id}"
+    "runtime_dir": "deploy/stands/.runtime"
   }
 }
