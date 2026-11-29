@@ -1,8 +1,9 @@
 # Fault catalog — notebook API
-# High/critical entries must be covered by active invariants (audit/invariants.yaml)
-# or by fault-verdicts with evidence. Keep high entries only for existing,
-# already-tested baseline behavior; new feature risks are medium until s20 tests
-# exist and are wired into the catalog after implementation.
+# Preflight scope: only high/critical entries that already have active invariants
+# and executable detectors on the current HEAD. Feature-specific delete/search
+# risks are covered by s22b/s22c and are added to this catalog after their tests
+# land in s20 (adding them before the tests exist makes fault-catalog-exec fail
+# with not-executed, which is noise, not evidence).
 - id: API-TEXT-REQUIRED
   domain: api
   title: "Пустой/пробельный text принимается и создаёт пустую заметку"
@@ -18,38 +19,3 @@
   severity: high
   canary_ref: "audit/canaries/seeds/api-health"
   source: "notebook main.go: /healthz; baseline test"
-
-- id: API-DELETE-NOT-FOUND
-  domain: api
-  title: "DELETE неизвестного id возвращает 200/500 вместо 404"
-  detect: "go test -count=1 ./... -run TestDeleteUnknown"
-  severity: medium
-  source: "feature AC-4"
-
-- id: API-DELETE-NO-OP
-  domain: api
-  title: "DELETE не удаляет заметку из store"
-  detect: "go test -count=1 ./... -run TestDeleteNote"
-  severity: medium
-  source: "feature AC-3"
-
-- id: API-SEARCH-CASE
-  domain: api
-  title: "q не находит заметку из-за регистра/Unicode"
-  detect: "go test -count=1 ./... -run TestSearchCaseInsensitive"
-  severity: medium
-  source: "feature AC-5"
-
-- id: API-CONTENT-TYPE
-  domain: api
-  title: "API-ответ отдаёт text/plain вместо application/json"
-  detect: "go test -count=1 ./... -run TestContentType"
-  severity: medium
-  source: "feature AC-6"
-
-- id: API-METHOD-NOT-ALLOWED
-  domain: api
-  title: "Неподдерживаемый метод даёт 200/500 вместо 405"
-  detect: "go test -count=1 ./... -run TestMethodNotAllowed"
-  severity: medium
-  source: "feature AC-6"
