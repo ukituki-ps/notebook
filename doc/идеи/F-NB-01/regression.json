@@ -2,5 +2,6 @@
   "schema": "archkit.design-regression/v1",
   "applicable": false,
   "reason": "backend-only feature; no design waves, screens, DS or visual regression",
+  "waves": [],
   "screens": []
 }

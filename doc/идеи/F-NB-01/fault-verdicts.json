@@ -1,10 +1,12 @@
 {
   "API-HEALTH": {
     "verdict": "covered",
-    "evidence": "invariant INV-API-HEALTH test_ref cmd:go test -count=1 ./... -run TestNotesLifecycle (exit 0); canary api-health seed /healthz=500 -> detector_exit=1 (data/audit/runs/notebook-preflight)"
+    "detector_exit": 0,
+    "evidence": "invariant INV-API-HEALTH test_ref cmd:go test -count=1 ./... -run TestNotesLifecycle (exit 0); canary api-health seed wraps mux /healthz=500 -> TestNotesLifecycle FAIL (logical failure, not build error); data/audit/runs/notebook-preflight"
   },
   "API-TEXT-REQUIRED": {
     "verdict": "covered",
-    "evidence": "invariant INV-API-TEXT-REQUIRED test_ref cmd:go test -count=1 ./... -run TestCreateRequiresText (exit 0); canary api-text-required seed removes blank check -> detector_exit=1 (data/audit/runs/notebook-preflight)"
+    "detector_exit": 0,
+    "evidence": "invariant INV-API-TEXT-REQUIRED test_ref cmd:go test -count=1 ./... -run TestCreateRequiresText (exit 0); canary api-text-required seed removes blank check -> TestCreateRequiresText FAIL; data/audit/runs/notebook-preflight"
   }
 }

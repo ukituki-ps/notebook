@@ -1,7 +1,10 @@
 {
   "version": 1,
-  "platform": "web",
+  "platform": "none",
   "screens": [],
   "feature_profile": "backend",
-  "notes": "Backend-only. No UI screens; UI surface gates must PASS-NA. Platform is web only to satisfy the canon enum; feature_profile=backend selects backend skip behavior."
+  "summary": {
+    "ui_absent_reason": "backend-only feature: no UI surface, screens, design system or mobile probe"
+  },
+  "notes": "platform=none is the explicit backend-only declaration for graph/UI gates; path1.project.platform stays web for the canon enum only."
 }
