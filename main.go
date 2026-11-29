@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"sync"
 )
@@ -18,7 +19,20 @@ type Note struct {
 var (
 	buildRef    = "dev"
 	imageDigest = "sha256:dev"
+	standName   = ""
 )
+
+func init() {
+	if v := os.Getenv("BUILD_REF"); v != "" {
+		buildRef = v
+	}
+	if v := os.Getenv("IMAGE_DIGEST"); v != "" {
+		imageDigest = v
+	}
+	if v := os.Getenv("STAND_NAME"); v != "" {
+		standName = v
+	}
+}
 
 type Store struct {
 	mu    sync.Mutex
@@ -52,6 +66,7 @@ func handler(s *Store) http.Handler {
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"status":       "ok",
 			"service":      "notebook",
+			"stand":        standName,
 			"build_ref":    buildRef,
 			"commit":       buildRef,
 			"image_digest": imageDigest,
@@ -63,7 +78,9 @@ func handler(s *Store) http.Handler {
 		case http.MethodGet:
 			_ = json.NewEncoder(w).Encode(s.List())
 		case http.MethodPost:
-			var req struct{ Text string `json:"text"` }
+			var req struct {
+				Text string `json:"text"`
+			}
 			if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.Text) == "" {
 				http.Error(w, `{"error":"text required"}`, http.StatusBadRequest)
 				return
